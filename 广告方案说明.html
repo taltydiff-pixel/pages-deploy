@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>视频营销方案动态演示</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeOutUp {
+      from { opacity: 1; transform: translateY(0); }
+      to { opacity: 0; transform: translateY(-20px); }
+    }
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(50px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes growUp {
+      from { height: 0; }
+      to { height: 6rem; }
+    }
+    @keyframes fadeInLeft {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes fadeInRight {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    
+    .animate-fade-in-down { animation: fadeInDown 0.5s ease-out forwards; }
+    .animate-slide-in-right { animation: slideInRight 0.5s ease-out forwards; }
+    .animate-slide-up { animation: slideUp 0.5s ease-out forwards; }
+    .animate-grow-up { animation: growUp 1s ease-out forwards; }
+    .animate-fade-in-left { animation: fadeInLeft 0.5s ease-out forwards; }
+    .animate-fade-in-right { animation: fadeInRight 0.5s ease-out forwards; }
+    .animate-fade-in-up { animation: slideUp 0.5s ease-out forwards; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // 内置 SVG 图标组件 (替代 lucide-react)
+    const Icon = ({ path, size = 24, className = "" }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} dangerouslySetInnerHTML={{ __html: path }} />
+    );
+    const Smartphone = (p) => <Icon path='<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>' {...p} />;
+    const Calculator = (p) => <Icon path='<rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>' {...p} />;
+    const Users = (p) => <Icon path='<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>' {...p} />;
+    const ShieldCheck = (p) => <Icon path='<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>' {...p} />;
+    const RotateCcw = (p) => <Icon path='<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>' {...p} />;
+    const Zap = (p) => <Icon path='<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>' {...p} />;
+    const FileText = (p) => <Icon path='<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>' {...p} />;
+    const Share2 = (p) => <Icon path='<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>' {...p} />;
+    const BarChart3 = (p) => <Icon path='<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>' {...p} />;
+    const TrendingUp = (p) => <Icon path='<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>' {...p} />;
+
+    // 模拟手机外框组件
+    const PhoneMockup = ({ children, isDark = false }) => (
+      <div className="relative mx-auto border-gray-800 dark:border-gray-800 bg-gray-800 border-[8px] rounded-[2.5rem] h-[600px] w-[300px] shadow-2xl overflow-hidden">
+        <div className={`absolute inset-0 ${isDark ? 'bg-gray-900' : 'bg-gray-50'} overflow-hidden`}>
+          {children}
+        </div>
+        <div className="absolute top-0 inset-x-0 h-6 bg-gray-800 rounded-b-3xl w-40 mx-auto"></div>
+      </div>
+    );
+
+    // 方案一：痛点直击篇
+    const Plan1Demonstration = () => {
+      const [step, setStep] = useState(0);
+
+      const playSequence = () => {
+        setStep(0);
+        setTimeout(() => setStep(1), 500);  // 石头1
+        setTimeout(() => setStep(2), 1200); // 石头2
+        setTimeout(() => setStep(3), 1900); // 石头3
+        setTimeout(() => setStep(4), 3000); // 破局碎裂
+        setTimeout(() => setStep(5), 3500); // 工具展示
+      };
+
+      useEffect(() => {
+        playSequence();
+      }, []);
+
+      return (
+        <div className="flex flex-col md:flex-row gap-8 items-center justify-center">
+          <div className="flex-1 max-w-md text-left space-y-4">
+            <h3 className="text-2xl font-bold text-gray-800">方案一：粉碎焦虑，一秒开挂</h3>
+            <p className="text-gray-600"><strong>核心逻辑：</strong>痛点直击（爽文逻辑）</p>
+            <ul className="space-y-2 text-sm text-gray-600">
+              <li className={`p-2 rounded ${step >= 1 && step < 4 ? 'bg-blue-100 font-bold text-blue-800' : ''}`}>1. 痛点暴击：缺客源？算不准？不专业？重磅砸下。</li>
+              <li className={`p-2 rounded ${step === 4 ? 'bg-blue-100 font-bold text-blue-800' : ''}`}>
+                2. 破局反转：金光切碎痛点，神器登场。
+                <div className="mt-2 text-xs font-normal text-gray-600 bg-white p-3 rounded-lg border border-blue-100 shadow-sm">
+                  <p className="font-bold text-blue-800 mb-1">对应快速展示，图标+主要功能。</p>
+                  <p>1. 缺客源对应获客（海报）；</p>
+                  <p>2. 算不准（单复利计算器、利益演示）；</p>
+                  <p>3. 不专业（难点-融资收益率）。</p>
+                  <p className="text-gray-400 mt-2 italic">注：展示画面选取各个工具最具亮点的部分。</p>
+                </div>
+              </li>
+              <li className={`p-2 rounded ${step >= 5 ? 'bg-blue-100 font-bold text-blue-800' : ''}`}>3. 核心展示：卡点展示获客海报、单复利计算器、融资收益率。</li>
+            </ul>
+            <button onClick={playSequence} className="mt-4 flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+              <RotateCcw size={16} /> 重新播放动画
+            </button>
+          </div>
+
+          <PhoneMockup isDark={step < 4}>
+            {step < 4 && (
+              <div className="flex flex-col items-center justify-center h-full gap-8 p-4">
+                <div className={`transform transition-all duration-300 font-black text-4xl text-gray-400 bg-gray-800 px-6 py-4 rounded-lg shadow-[0_10px_0_rgb(31,41,55)] border-2 border-gray-600 ${step >= 1 ? 'translate-y-0 opacity-100 scale-100' : '-translate-y-20 opacity-0 scale-150'}`}>
+                  缺客源?
+                </div>
+                <div className={`transform transition-all duration-300 font-black text-4xl text-gray-400 bg-gray-800 px-6 py-4 rounded-lg shadow-[0_10px_0_rgb(31,41,55)] border-2 border-gray-600 ${step >= 2 ? 'translate-y-0 opacity-100 scale-100' : '-translate-y-20 opacity-0 scale-150'}`}>
+                  算不准?
+                </div>
+                <div className={`transform transition-all duration-300 font-black text-4xl text-gray-400 bg-gray-800 px-6 py-4 rounded-lg shadow-[0_10px_0_rgb(31,41,55)] border-2 border-gray-600 ${step >= 3 ? 'translate-y-0 opacity-100 scale-100' : '-translate-y-20 opacity-0 scale-150'}`}>
+                  不专业?
+                </div>
+              </div>
+            )}
+
+            {step === 4 && (
+              <div className="absolute inset-0 bg-yellow-400 flex items-center justify-center animate-pulse">
+                <h2 className="text-4xl font-black text-white drop-shadow-lg italic transform -skew-x-12">一招破局！</h2>
+              </div>
+            )}
+
+            {step >= 5 && (
+              <div className="h-full bg-blue-50 flex flex-col pt-10 pb-4 px-4">
+                <div className="text-center mb-6 animate-fade-in-down">
+                  <h2 className="text-2xl font-bold text-blue-900">展业神器</h2>
+                  <p className="text-xs text-blue-600">业绩翻倍的秘密</p>
+                </div>
+                
+                <div className="space-y-4">
+                  <div className="bg-white p-4 rounded-xl shadow-md transform transition-all duration-500 hover:scale-105 flex items-center gap-4 delay-100 animate-slide-in-right">
+                    <div className="bg-orange-100 p-3 rounded-full text-orange-500"><Users size={24} /></div>
+                    <div>
+                      <h4 className="font-bold text-gray-800">一键获客</h4>
+                      <p className="text-xs text-gray-500">海量海报模板</p>
+                    </div>
+                  </div>
+
+                  <div className="bg-white p-4 rounded-xl shadow-md transform transition-all duration-500 hover:scale-105 flex items-center gap-4 delay-200 animate-slide-in-right">
+                    <div className="bg-green-100 p-3 rounded-full text-green-500"><Calculator size={24} /></div>
+                    <div>
+                      <h4 className="font-bold text-gray-800">算准收益</h4>
+                      <p className="text-xs text-gray-500">单复利秒算图表化</p>
+                    </div>
+                  </div>
+
+                  <div className="bg-white p-4 rounded-xl shadow-md transform transition-all duration-500 hover:scale-105 flex items-center gap-4 delay-300 animate-slide-in-right">
+                    <div className="bg-purple-100 p-3 rounded-full text-purple-500"><ShieldCheck size={24} /></div>
+                    <div>
+                      <h4 className="font-bold text-gray-800">专家人设</h4>
+                      <p className="text-xs text-gray-500">融资收益率演示</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-auto animate-bounce">
+                  <button className="w-full py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold rounded-full shadow-lg">
+                    立即免费试用
+                  </button>
+                </div>
+              </div>
+            )}
+          </PhoneMockup>
+        </div>
+      );
+    };
+
+    // 方案二：场景破局篇
+    const Plan2Demonstration = () => {
+      const [step, setStep] = useState(0);
+
+      const playSequence = () => {
+        setStep(0);
+        setTimeout(() => setStep(1), 800);  // 客户消息1
+        setTimeout(() => setStep(2), 2000); // 客户消息2
+        setTimeout(() => setStep(3), 3500); // 代理人使用工具/图表出现
+        setTimeout(() => setStep(4), 5500); // 代理人回复消息
+        setTimeout(() => setStep(5), 7000); // 客户成交
+        setTimeout(() => setStep(6), 8500); // 结尾动画：图标归集闪烁
+      };
+
+      useEffect(() => {
+        playSequence();
+      }, []);
+
+      return (
+        <div className="flex flex-col md:flex-row gap-8 items-center justify-center">
+          <div className="flex-1 max-w-md text-left space-y-4">
+            <h3 className="text-2xl font-bold text-gray-800">方案二：做你最强的大脑与嘴替</h3>
+            <p className="text-gray-600"><strong>核心逻辑：</strong>场景代入（共鸣逻辑）</p>
+            <ul className="space-y-2 text-sm text-gray-600">
+              <li className={`p-2 rounded ${step > 0 && step < 3 ? 'bg-green-100 font-bold text-green-800' : ''}`}>1. 客户灵魂拷问：质疑收益太高、险企不靠谱。</li>
+              <li className={`p-2 rounded ${step === 3 ? 'bg-green-100 font-bold text-green-800' : ''}`}>2. 提取数据反击：切入工具，生成美债/定存对比图表。</li>
+              <li className={`p-2 rounded ${step >= 4 && step < 6 ? 'bg-green-100 font-bold text-green-800' : ''}`}>3. 甩出证明促单：【险企查询】展示企业实力，建立信任促成方案。</li>
+              <li className={`p-2 rounded ${step >= 6 ? 'bg-green-100 font-bold text-green-800' : ''}`}>4. 结尾：手机图标闪烁，所有工具归集到图标中，显示文字：最强嘴替，更懂客户。</li>
+            </ul>
+
+            <div className="mt-4 bg-gray-100 p-3 rounded-lg text-xs text-gray-700 space-y-3 border border-gray-200">
+              <div>
+                <p className="font-bold text-gray-800 text-sm">1. 高收益 6%，骗人的吧</p>
+                <p className="text-gray-600 mt-1">对比美国国债、美元定存收益，更有优势（利益演示工具截图），提取数据可查，收益是确定的数字，更安心</p>
+              </div>
+              <div className="border-t border-gray-200 pt-2">
+                <p className="font-bold text-gray-800 text-sm">2. 港险能靠谱吗？</p>
+                <ul className="text-gray-600 mt-1 list-disc pl-4 space-y-1">
+                  <li>（险企查询工具—展示500强、偿付能力、分红比率）</li>
+                  <li>（利益演示保证收益）</li>
+                  <li>获客页（港险优势，当你的嘴替）</li>
+                </ul>
+              </div>
+            </div>
+
+            <button onClick={playSequence} className="mt-4 flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">
+              <RotateCcw size={16} /> 重新播放动画
+            </button>
+          </div>
+
+          <PhoneMockup>
+            <div className="h-full flex flex-col bg-gray-100">
+              {/* 微信头部模拟 */}
+              <div className="bg-gray-100 px-4 py-8 border-b flex items-center justify-center pt-10">
+                <h3 className="font-bold text-gray-800">高意向客户-李总</h3>
+              </div>
+
+              {/* 聊天内容区 */}
+              <div className="flex-1 p-4 space-y-4 overflow-y-auto">
+                {step >= 1 && (
+                  <div className="flex gap-2 animate-fade-in-right">
+                    <div className="w-8 h-8 rounded-full bg-gray-300 flex-shrink-0"></div>
+                    <div className="bg-white p-3 rounded-lg rounded-tl-none shadow-sm text-sm text-gray-800 max-w-[80%]">
+                      6%的收益？太高了吧，不会是骗人的吧？
+                    </div>
+                  </div>
+                )}
+
+                {step >= 2 && (
+                  <div className="flex gap-2 animate-fade-in-right">
+                    <div className="w-8 h-8 rounded-full bg-gray-300 flex-shrink-0"></div>
+                    <div className="bg-white p-3 rounded-lg rounded-tl-none shadow-sm text-sm text-gray-800 max-w-[80%]">
+                      而且这港险靠谱吗？我都查不到信息...
+                    </div>
+                  </div>
+                )}
+
+                {step >= 3 && step < 4 && (
+                  <div className="absolute inset-x-4 bottom-20 bg-white p-4 rounded-xl shadow-2xl border border-blue-100 animate-slide-up z-10">
+                    <div className="flex justify-between items-center mb-2">
+                      <span className="text-xs font-bold text-blue-600">🚀 利益演示工具</span>
+                      <span className="text-xs text-gray-400">一键生成对比图</span>
+                    </div>
+                    <div className="h-32 flex items-end justify-around pb-2 border-b border-gray-200">
+                      {/* 柱状图动画 */}
+                      <div className="w-8 bg-gray-300 rounded-t h-8 relative group"><span className="absolute -top-5 text-[10px] w-full text-center">美债</span></div>
+                      <div className="w-8 bg-blue-300 rounded-t h-12 relative group"><span className="absolute -top-5 text-[10px] w-full text-center">定存</span></div>
+                      <div className="w-8 bg-green-500 rounded-t h-24 animate-grow-up relative group"><span className="absolute -top-5 text-[10px] font-bold text-green-600 w-full text-center">6%</span></div>
+                    </div>
+                    <p className="text-[10px] text-center mt-2 text-gray-500">确定数字，更安心</p>
+                  </div>
+                )}
+
+                {step >= 5 && step < 6 && (
+                  <div className="flex gap-2 animate-fade-in-right">
+                    <div className="w-8 h-8 rounded-full bg-gray-300 flex-shrink-0"></div>
+                    <div className="bg-white p-3 rounded-lg rounded-tl-none shadow-sm text-sm text-gray-800 max-w-[80%]">
+                      数据挺清晰的，看着挺专业。那给我出个方案看看吧！
+                    </div>
+                  </div>
+                )}
+
+                {/* 结尾归集闪烁动画 */}
+                {step >= 6 && (
+                  <div className="absolute inset-0 bg-white/90 backdrop-blur-sm z-20 flex flex-col items-center justify-center animate-fade-in-up">
+                    <div className="relative">
+                      <div className="absolute inset-0 bg-green-400 rounded-2xl animate-ping opacity-75"></div>
+                      <div className="relative w-24 h-24 bg-gradient-to-br from-green-400 to-green-600 rounded-2xl flex items-center justify-center shadow-2xl shadow-green-500/50">
+                        <Smartphone size={48} className="text-white" />
+                      </div>
+                    </div>
+                    <h3 className="mt-8 text-2xl font-black text-gray-800 tracking-wider">最强嘴替</h3>
+                    <p className="text-green-600 font-bold mt-2 text-lg">更懂客户</p>
+                  </div>
+                )}
+              </div>
+              
+              {/* 底部输入框 */}
+              <div className="bg-gray-100 p-4 border-t flex items-center gap-2">
+                <div className="w-6 h-6 rounded-full border border-gray-400 flex items-center justify-center"><span className="text-gray-400 text-xs">+</span></div>
+                <div className="flex-1 bg-white h-8 rounded-md"></div>
+                <div className="w-12 h-8 bg-green-500 rounded-md text-white text-xs flex items-center justify-center">发送</div>
+              </div>
+            </div>
+          </PhoneMockup>
+        </div>
+      );
+    };
+
+    // 方案三：签单全流程篇
+    const Plan3Demonstration = () => {
+      const [activeNode, setActiveNode] = useState(0);
+
+      const playSequence = () => {
+        setActiveNode(0);
+        setTimeout(() => setActiveNode(1), 1000); 
+        setTimeout(() => setActiveNode(2), 3500); 
+        setTimeout(() => setActiveNode(3), 6000); 
+        setTimeout(() => setActiveNode(4), 8500); 
+      };
+
+      useEffect(() => {
+        playSequence();
+      }, []);
+
+      return (
+        <div className="flex flex-col lg:flex-row gap-8 items-start justify-center">
+          <div className="flex-1 max-w-md text-left space-y-4">
+            <h3 className="text-2xl font-bold text-gray-800">方案三：签单时间轴演示</h3>
+            <p className="text-gray-600"><strong>核心逻辑：</strong>工具盘点（干货逻辑），参考穿梭运镜效果。</p>
+            <ul className="space-y-2 text-sm text-gray-600">
+              <li className={`p-3 border transition-colors duration-300 rounded-lg ${activeNode === 1 ? 'bg-purple-100 font-bold text-purple-800 border-purple-200' : 'border-transparent'}`}>
+                阶段一：高效获客。精品海报/干货文章一键分发。
+              </li>
+              <li className={`p-3 border transition-colors duration-300 rounded-lg ${activeNode === 2 ? 'bg-purple-100 font-bold text-purple-800 border-purple-200' : 'border-transparent'}`}>
+                阶段二：专业沟通。收益率plus+风险测评+产品速查+融资收益率，多工具协同，建立专家人设。
+              </li>
+              <li className={`p-3 border transition-colors duration-300 rounded-lg ${activeNode === 3 ? 'bg-purple-100 font-bold text-purple-800 border-purple-200' : 'border-transparent'}`}>
+                阶段三：打消疑虑，促成签单。利益演示图表化，利益对比清晰化，简易计划书一键生成，退休金/人寿/重疾/医疗需求测算，做好签单铺垫。
+              </li>
+              <li className={`p-3 border transition-colors duration-300 rounded-lg ${activeNode === 4 ? 'bg-purple-100 font-bold text-purple-800 border-purple-200' : 'border-transparent'}`}>
+                阶段四：投保服务，细致周全。行程单帮您清晰规划；投保易/缴费易帮您掌握客户信息/了解保司政策；资料库/样本库提供参考信息，客户临时需求，全部满足。<br/>
+                <span className="text-xs text-purple-500 italic mt-2 block font-normal">注：展示不同阶段可以用到的工具，每个工具动态展示。</span>
+              </li>
+            </ul>
+            <button onClick={playSequence} className="mt-4 flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition">
+              <RotateCcw size={16} /> 重新播放动画
+            </button>
+          </div>
+
+          <div className="flex-1 w-full max-w-md">
+            <div className="h-full bg-gray-900 text-white p-6 rounded-3xl shadow-2xl relative overflow-hidden">
+              <h2 className="text-xl font-bold text-center mb-8 bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-600 tracking-wider">Top Sales签单全流程</h2>
+              
+              {/* 时间轴容器 */}
+              <div className="relative border-l-2 border-gray-700 ml-4 space-y-8 pb-8">
+                
+                {/* 节点 1 */}
+                <div className="relative pl-6">
+                  <div className={`absolute -left-[9px] top-1 w-4 h-4 rounded-full transition-all duration-500 ${activeNode >= 1 ? 'bg-pink-500 shadow-[0_0_10px_#ec4899]' : 'bg-gray-600'}`}></div>
+                  <h3 className={`font-bold transition-colors ${activeNode >= 1 ? 'text-pink-400' : 'text-gray-500'}`}>01 高效获客</h3>
+                  
+                  <div className={`mt-3 bg-gray-800/80 backdrop-blur rounded-lg p-3 border border-gray-700 overflow-hidden transition-all duration-500 ${activeNode === 1 ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0 py-0 border-none'}`}>
+                    <div className="flex gap-3">
+                      <div className="w-12 h-16 bg-gradient-to-br from-pink-300 to-pink-500 rounded overflow-hidden flex items-center justify-center">
+                        <Share2 size={16} className="text-white"/>
+                      </div>
+                      <div>
+                        <p className="text-sm font-bold">精品海报/干货文章</p>
+                        <p className="text-xs text-gray-400 mt-1">一键分发获客</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 节点 2 */}
+                <div className="relative pl-6">
+                  <div className={`absolute -left-[9px] top-1 w-4 h-4 rounded-full transition-all duration-500 ${activeNode >= 2 ? 'bg-purple-500 shadow-[0_0_10px_#a855f7]' : 'bg-gray-600'}`}></div>
+                  <h3 className={`font-bold transition-colors ${activeNode >= 2 ? 'text-purple-400' : 'text-gray-500'}`}>02 专业沟通</h3>
+                  
+                  <div className={`mt-3 bg-gray-800/80 backdrop-blur rounded-lg p-3 border border-gray-700 overflow-hidden transition-all duration-500 ${activeNode === 2 ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0 py-0 border-none'}`}>
+                    <div className="flex flex-col gap-2">
+                      <div className="flex flex-wrap gap-2">
+                        <span className="text-[10px] bg-purple-500/20 text-purple-300 px-2 py-1 rounded border border-purple-500/30">收益率plus</span>
+                        <span className="text-[10px] bg-purple-500/20 text-purple-300 px-2 py-1 rounded border border-purple-500/30">风险测评</span>
+                        <span className="text-[10px] bg-purple-500/20 text-purple-300 px-2 py-1 rounded border border-purple-500/30">产品速查</span>
+                        <span className="text-[10px] bg-purple-500/20 text-purple-300 px-2 py-1 rounded border border-purple-500/30">融资收益率</span>
+                      </div>
+                      <p className="text-xs text-gray-400 mt-1">多工具协同建立专家人设</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 节点 3 */}
+                <div className="relative pl-6">
+                  <div className={`absolute -left-[9px] top-1 w-4 h-4 rounded-full transition-all duration-500 ${activeNode >= 3 ? 'bg-blue-500 shadow-[0_0_10px_#3b82f6]' : 'bg-gray-600'}`}></div>
+                  <h3 className={`font-bold transition-colors ${activeNode >= 3 ? 'text-blue-400' : 'text-gray-500'}`}>03 打消疑虑促成签单</h3>
+                  
+                  <div className={`mt-3 bg-gray-800/80 backdrop-blur rounded-lg p-3 border border-gray-700 overflow-hidden transition-all duration-500 ${activeNode === 3 ? 'max-h-48 opacity-100' : 'max-h-0 opacity-0 py-0 border-none'}`}>
+                     <div className="space-y-3">
+                       <div className="flex items-center gap-3 text-xs text-gray-300 bg-gray-900/50 p-2 rounded"><BarChart3 size={14} className="text-blue-400"/> 利益演示图表/对比清晰化</div>
+                       <div className="flex items-center gap-3 text-xs text-gray-300 bg-gray-900/50 p-2 rounded"><FileText size={14} className="text-blue-400"/> 简易计划书一键生成</div>
+                       <div className="flex items-center gap-3 text-xs text-gray-300 bg-gray-900/50 p-2 rounded"><TrendingUp size={14} className="text-blue-400"/> 需求精准测算</div>
+                     </div>
+                  </div>
+                </div>
+
+                {/* 节点 4 */}
+                <div className="relative pl-6">
+                  <div className={`absolute -left-[9px] top-1 w-4 h-4 rounded-full transition-all duration-500 ${activeNode >= 4 ? 'bg-teal-500 shadow-[0_0_10px_#14b8a6]' : 'bg-gray-600'}`}></div>
+                  <h3 className={`font-bold transition-colors ${activeNode >= 4 ? 'text-teal-400' : 'text-gray-500'}`}>04 投保服务细致周全</h3>
+                  
+                  <div className={`mt-3 bg-gray-800/80 backdrop-blur rounded-lg p-3 border border-gray-700 overflow-hidden transition-all duration-500 ${activeNode === 4 ? 'max-h-48 opacity-100' : 'max-h-0 opacity-0 py-0 border-none'}`}>
+                     <div className="space-y-2">
+                       <div className="flex justify-between items-center bg-gray-900 p-2 rounded border-l-2 border-teal-500">
+                         <span className="text-xs text-gray-400">行程规划</span>
+                         <span className="text-[10px] font-bold text-teal-400 bg-teal-500/10 px-2 py-0.5 rounded">行程单</span>
+                       </div>
+                       <div className="flex justify-between items-center bg-gray-900 p-2 rounded border-l-2 border-teal-500">
+                         <span className="text-xs text-gray-400">保司政策/客户信息</span>
+                         <span className="text-[10px] font-bold text-teal-400 bg-teal-500/10 px-2 py-0.5 rounded">投保易/缴费易</span>
+                       </div>
+                       <div className="flex justify-between items-center bg-gray-900 p-2 rounded border-l-2 border-teal-500">
+                         <span className="text-xs text-gray-400">满足临时需求</span>
+                         <span className="text-[10px] font-bold text-teal-400 bg-teal-500/10 px-2 py-0.5 rounded">资料库/样本库</span>
+                       </div>
+                     </div>
+                  </div>
+                </div>
+                
+                {/* 时间轴高亮线动画 */}
+                <div 
+                  className="absolute left-[-2px] top-1 w-[2px] bg-gradient-to-b from-pink-500 via-purple-500 via-blue-500 to-teal-500 transition-all duration-1000 ease-in-out z-[-1]"
+                  style={{ height: activeNode === 0 ? '0%' : activeNode === 1 ? '25%' : activeNode === 2 ? '50%' : activeNode === 3 ? '75%' : '100%' }}
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    function App() {
+      const [activeTab, setActiveTab] = useState(1);
+
+      return (
+        <div className="min-h-screen bg-gray-50 font-sans text-gray-800 p-4 md:p-8">
+          <div className="max-w-5xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+            {/* Header */}
+            <div className="bg-gradient-to-r from-blue-900 to-indigo-900 p-8 text-center text-white">
+              <h1 className="text-3xl font-black mb-2">保险展业神器</h1>
+              <p className="text-blue-200">短视频营销方案动态演示系统</p>
+            </div>
+
+            {/* Navigation Tabs */}
+            <div className="flex border-b border-gray-200 bg-gray-50 overflow-x-auto">
+              <button 
+                onClick={() => setActiveTab(1)}
+                className={`flex-1 py-4 px-6 text-sm md:text-base font-bold whitespace-nowrap transition-colors ${activeTab === 1 ? 'bg-white text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
+              >
+                方案一：痛点直击
+              </button>
+              <button 
+                onClick={() => setActiveTab(2)}
+                className={`flex-1 py-4 px-6 text-sm md:text-base font-bold whitespace-nowrap transition-colors ${activeTab === 2 ? 'bg-white text-green-600 border-b-2 border-green-600' : 'text-gray-500 hover:text-gray-700'}`}
+              >
+                方案二：场景破局
+              </button>
+              <button 
+                onClick={() => setActiveTab(3)}
+                className={`flex-1 py-4 px-6 text-sm md:text-base font-bold whitespace-nowrap transition-colors ${activeTab === 3 ? 'bg-white text-purple-600 border-b-2 border-purple-600' : 'text-gray-500 hover:text-gray-700'}`}
+              >
+                方案三：签单全流程
+              </button>
+            </div>
+
+            {/* Content Area */}
+            <div className="p-8">
+              {activeTab === 1 && <Plan1Demonstration />}
+              {activeTab === 2 && <Plan2Demonstration />}
+              {activeTab === 3 && <Plan3Demonstration />}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
